@@ -1,0 +1,375 @@
+body {
+    font-family: sans-serif;
+    line-height: 1.6;
+    margin: 20px;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+h1, h2 {
+    color: #555;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+}
+
+.config-section {
+    background-color: #fff;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsive grid layout for form groups (improves CSV + Media inputs layout) */
+.config-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+.config-section > h2 {
+    grid-column: 1 / -1;
+}
+@media (min-width: 768px) {
+    .config-section {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .config-section .form-group {
+        margin-bottom: 0;
+    }
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="password"],
+input[type="file"] {
+    width: calc(100% - 22px); /* Account for padding and border */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Include padding and border in element's total width and height */
+}
+
+input[type="file"] {
+    padding: 5px; /* Slightly less padding for file input */
+}
+
+small {
+    display: block;
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 3px;
+}
+
+
+button {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+#logOutput {
+    background-color: #e9e9e9;
+    border: 1px solid #ccc;
+    padding: 15px;
+    height: 400px;
+    overflow-y: auto;
+    white-space: pre-wrap; /* Wrap long lines */
+    word-wrap: break-word; /* Break long words */
+    font-family: monospace;
+    font-size: 0.9em;
+    border-radius: 4px;
+    margin-top: 10px;
+}
+
+.log-entry {
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+    border-bottom: 1px dotted #bbb;
+}
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-error {
+    color: #d9534f; /* Bootstrap danger color */
+    font-weight: bold;
+}
+
+.log-warn {
+    color: #f0ad4e; /* Bootstrap warning color */
+    font-weight: bold;
+}
+
+.log-debug {
+    color: #5bc0de; /* Bootstrap info color */
+    font-style: italic;
+    opacity: 0.8;
+}
+
+/* Info box styles */
+.info-box {
+    background: #fffdf5;
+    border-left: 4px solid #f0ad4e;
+}
+.info-box h2 {
+    color: #8a6d3b;
+    border-bottom-color: #eed28b;
+}
+.info-box p code {
+    background: #fff5db;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+/* Upload status feedback */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: #eef2f7;
+    color: #334155;
+}
+.status .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #cbd5e1;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.status--running {
+    background: #e6f0ff;
+    border-color: #b3ccff;
+    color: #1a56db;
+}
+.status--success {
+    background: #e6f7e9;
+    border-color: #b7e1c0;
+    color: #2e7d32;
+}
+.status--warning {
+    background: #fff3cd;
+    border-color: #ffeeba;
+    color: #8a6d3b;
+}
+.status--error {
+    background: #fdecea;
+    border-color: #f5c6cb;
+    color: #c62828;
+}
+
+/* Progress bar */
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #007bff;
+    transition: width 0.3s ease;
+}
+.progress--success .progress-bar { background: #28a745; }
+.progress--error .progress-bar { background: #dc3545; }
+.progress--warning .progress-bar { background: #f0ad4e; }
+
+/* Tooltip styles (two approaches: data-attribute or nested element) */
+[data-tooltip] {
+    position: relative;
+    cursor: help;
+}
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, transform .2s ease;
+}
+[data-tooltip]:hover::after, [data-tooltip]:focus::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-4px);
+}
+[data-tooltip]::before {
+    content: '';
+    position: absolute;
+    bottom: calc(125% - 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease;
+}
+[data-tooltip]:hover::before, [data-tooltip]:focus::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+.tooltip {
+    position: relative;
+    cursor: help;
+}
+.tooltip .tooltip-content {
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, transform .2s ease;
+}
+.tooltip:hover .tooltip-content, .tooltip:focus-within .tooltip-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-4px);
+}
+.tooltip .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
+}
+
+/* Drag-over feedback for file inputs */
+input[type="file"].drag-over {
+    outline: 2px dashed #1a56db;
+    background: #eef4ff;
+}
+
+/* Mobile responsiveness improvements */
+@media (max-width: 600px) {
+    body {
+        margin: 12px;
+    }
+    h1 {
+        font-size: 1.4rem;
+    }
+    h2 {
+        font-size: 1.1rem;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+    }
+    #logOutput {
+        height: 250px;
+        font-size: 0.85em;
+    }
+    .config-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-secondary:active {
+    background-color: #545b62;
+}
+
+.log-controls {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.log-level-filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.log-level-filter {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    cursor: pointer;
+}
+
+.log-level-filter input[type="checkbox"] {
+    margin-right: 4px;
+}
+
+.log-level-filter span {
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.log-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

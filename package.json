@@ -1,0 +1,12 @@
+{
+  "name": "karakeep-mymind-importer-tests",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "start": "node server.mjs",
+    "test:api": "node \"tests/karakeep-api-test.mjs\"",
+    "test:cloud": "node \"tests/cloud-smoke-test.mjs\""
+  }
+}
+

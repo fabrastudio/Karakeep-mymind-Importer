@@ -1,0 +1,13 @@
+.DS_Store
+
+# Local credentials and dependencies
+/api-key-test.txt
+/node_modules/
+
+# Local import output and test reports
+/import logs/*.txt
+/karakeep-api-test-results.md
+
+# Local export data; do not commit personal bookmarks or media
+/karakeep export/
+/mymind/

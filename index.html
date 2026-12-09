@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mymind to Karakeep Importer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <h1>mymind to Karakeep Importer</h1>
+
+    <div class="config-section">
+        <h2>Configuration</h2>
+        <div class="form-group">
+            <label for="karakeepUrl">Karakeep API URL:</label>
+            <input type="url" id="karakeepUrl" required placeholder="http://localhost:3000/api/v1" value="http://localhost:3000/api/v1">
+        </div>
+        <div class="form-group">
+            <label for="karakeepApiKey">Karakeep API Key:</label>
+            <input type="password" id="karakeepApiKey" required placeholder="ak1_...">
+             <small>Your API key stays in your browser and is only sent directly to your Karakeep instance.</small>
+        </div>
+        <div class="form-group">
+            <label for="mymindFolder">mymind folder:</label>
+            <input type="file" id="mymindFolder" webkitdirectory directory multiple required>
+            <small>Select the <code>mymind</code> folder containing <code>cards.csv</code> and all media files. The CSV file is detected and used automatically. Media files must be named with the card ID (e.g. <code>abc123.jpg</code>).</small>
+        </div>
+        <div class="form-group">
+            <label for="retryLogFile">Optional: error log for Retry load</label>
+            <input type="file" id="retryLogFile" accept=".txt,.log">
+            <span id="retryIdCount">No Retry-IDs geload</span>
+            <button type="button" id="resetRetryIdsBtn" class="btn-secondary">Reset filter</button>
+        </div>
+
+        <div class="form-group">
+            <label><input type="checkbox" id="onlyMediaCardsCheckbox"> Import entries with media only (Cards skip entries without media files)</label>
+            <div id="mediaTypeFiltersGroup" style="margin-left:24px;" aria-disabled="true">
+                <label><input type="checkbox" id="includeImagesCheckbox" checked disabled> Images (JPG, PNG, WEBP, SVG, …)</label><br>
+                <label><input type="checkbox" id="includePdfsCheckbox" checked disabled> PDFs (.pdf)</label><br>
+                <label><input type="checkbox" id="includeGifsCheckbox" checked disabled> GIFs (.gif)</label><br>
+                <label><input type="checkbox" id="includeVideosCheckbox" checked disabled> Videos (MP4, MOV, WEBM, …)</label>
+            </div>
+        </div>
+
+        <div class="form-group" data-tooltip="Select the strategy for media import">
+            <label>Media import strategy</label>
+            <div>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px;">
+                    <input type="radio" name="mediaMode" id="mediaModeAuto" value="auto" checked>
+                    <span>Automatic (media files are uploaded)</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;">
+                    <input type="radio" name="mediaMode" id="mediaModeManual" value="manual">
+                    <span>Manual (media files have already been imported)</span>
+                </label>
+            </div>
+            <small>For manual import: first import images into Karakeep using drag and drop, then start the CSV import.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="maxFileSize">Max. file size (MB):</label>
+            <input type="number" id="maxFileSize" min="1" step="1" value="50">
+            <small>Default 50 MB. files about thesem Liwith are aboutsprungen.</small>
+        </div>
+
+        <div class="form-group" data-tooltip="Delay between cards">
+            <label>Rate-Liwithing between Cards (ms):</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="minDelayMs" min="0" step="50" value="200" style="max-width:140px;">
+                <span>to</span>
+                <input type="number" id="maxDelayMs" min="0" step="50" value="500" style="max-width:140px;">
+            </div>
+            <small>Default 200–500 ms. A random value within this range is used.</small>
+        </div>
+
+        <div class="form-group" data-tooltip="Select how tags are created and attached">
+            <label for="tagStrategy">Tag strategy (experimental, currently partially non-functional):</label>
+            <select id="tagStrategy">
+                <option value="auto">Auto (Default, all Varianten versuchen)</option>
+                <option value="delayed-second-pass">Second pass (delayed after import)</option>
+                <option value="poll-until-visible">Poll-until-visible (Tag-Lise abwarten)</option>
+                <option value="names-only">Use names only</option>
+                <option value="ids-only">Use IDs only</option>
+                <option value="single-tag-attach">Attach individually (pro Tag)</option>
+                <option value="replace-full">Replace tags via PUT/PATCH</option>
+                <option value="aggressive-backoff">More aggressive Backoff/mehr Retries</option>
+                <option value="content-markers">Embed markers in content/title</option>
+                <option value="external-retagger">Externer Retagger (reattach later)</option>
+            </select>
+            <small>Use this option to test alternative workaroands. Note: This feature is experimental and currently not fully functional.</small>
+        </div>
+
+        <div class="form-group" data-tooltip="Controls how tags are handled.">
+            <label>Tag mode</label>
+            <div>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px;">
+                    <input type="radio" name="tagMode" id="tagModeApi" value="api">
+                    <span>API (Tags als Karakeep-Tags importieren, used the Tag strategy)</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px;">
+                    <input type="radio" name="tagMode" id="tagModeNotes" value="notes" checked>
+                    <span>Note (write tags as text in the note/summary)</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;">
+                    <input type="radio" name="tagMode" id="tagModeIgnore" value="ignore">
+                    <span>Ignore (tags are ignored completely)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group" data-tooltip="Only relevant in Note mode: also adds the mymind ID (from the CSV id column) below the tags in the note.">
+            <label for="appendCardIdInNotes">mymind-ID Add mymind ID below tags in note</label>
+            <input type="checkbox" id="appendCardIdInNotes">
+            <small>When enabled, the mymind ID (CSV field “id”) is written as an additional line below the tags in the note.</small>
+        </div>
+    </div>
+
+
+            
+
+    <button id="startButton">Start mymind import</button>
+    <button id="validateButton" class="btn-secondary" style="margin-left: 8px;">🔍 Run validation</button>
+    <button id="pfromeButton" style="display:none;">Pause</button>
+    <button id="resumeButton" style="display:none;">Resume</button>
+    <button id="cancelButton" style="display:none;">Cancel</button>
+    <div id="importStatus" class="status status--running" style="display:none; margin-top:12px;">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="statusText">Ready</span>
+    </div>
+    <div id="importProgress" class="progress" style="display:none; margin-top:8px;">
+        <div id="progressBar" class="progress-bar" style="width:0%"></div>
+    </div>
+    <small id="progressMeta" style="display:none; color:#666;"></small>
+    <button type="button" id="retryFailedCardsBtn" class="btn-secondary" style="display:none;"></button>
+
+    <h2>Log Output</h2>
+    
+    <div class="form-group">
+        <label>Log-Level Filter:</label>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; margin:0;">
+                <input type="checkbox" id="logInfo" checked style="margin-right:4px;">
+                <span style="color:#28a745;">INFO</span>
+            </label>
+            <label style="display:flex; align-items:center; margin:0;">
+                <input type="checkbox" id="logWarn" checked style="margin-right:4px;">
+                <span style="color:#f0ad4e;">WARN</span>
+            </label>
+            <label style="display:flex; align-items:center; margin:0;">
+                <input type="checkbox" id="logError" checked style="margin-right:4px;">
+                <span style="color:#d9534f;">ERROR</span>
+            </label>
+            <label style="display:flex; align-items:center; margin:0;">
+                <input type="checkbox" id="logDebug" style="margin-right:4px;">
+                <span style="color:#5bc0de;">DEBUG</span>
+            </label>
+        </div>
+    </div>
+    
+    <pre id="logOutput">Logs will appear here...</pre>
+
+    <div class="form-group">
+        <button id="exportLogsBtn" class="btn-secondary" style="margin-right:8px;">
+            📄 Export logs
+        </button>
+        <button id="exportErrorLogsBtn" class="btn-secondary" style="margin-right:8px;">
+            Export errors only
+        </button>
+        <button id="clearLogsBtn" class="btn-secondary">
+            🗑️ Clear logs
+        </button>
+        <button id="runRetaggerBtn" class="btn-secondary" style="margin-left:8px; display:none;">
+            🔁 Run retagger now
+        </button>
+    </div>
+
+    <!-- Modular system (complete architecture) -->
+    <script type="module" src="src/main.js?v=2"></script>
+    
+    <!-- Fallback for legacy architecture (no longer needed) -->
+    <!-- <script src="importer.js" defer></script> -->
+    
+
+</body>
+</html>
